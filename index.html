@@ -764,6 +764,7 @@
         <div id="acc_remaining_debt" class="kpi-num" style="color: var(--warning);">۰</div>
       </div>
     </div>
+    <div id="acc_carry_note" class="hidden" style="font-size:0.8em; line-height:1.8; color:#cbd5e1; background: var(--card-inner); border:1px dashed #475569; border-radius:8px; padding:8px 10px; margin:-4px 0 12px 0;"></div>
 
     <!-- فرم ثبت پرداخت متصل به تسک -->
     <div style="background: var(--card-inner); padding: 12px; border-radius: 8px; margin-bottom: 14px; border: 1px solid var(--border);">
@@ -2671,6 +2672,19 @@
         document.getElementById("acc_approved_debt").innerText = Number(data.summary.approved_debt || 0).toLocaleString('fa-IR') + " ت";
         document.getElementById("acc_paid_amount").innerText = Number(data.summary.paid_in_period || 0).toLocaleString('fa-IR') + " ت";
         document.getElementById("acc_remaining_debt").innerText = Number(data.summary.remaining_in_period || 0).toLocaleString('fa-IR') + " ت";
+
+        // مانده/اعتبار منتقل‌شده از دوره‌های قبل (پرداخت اضافه در دوره‌های قبل از مانده این دوره کم می‌شود)
+        const carryNote = document.getElementById("acc_carry_note");
+        if (carryNote) {
+          const s = data.summary || {};
+          const lines = [];
+          if (Number(s.opening_credit || 0) > 0) lines.push(`↩️ پرداخت اضافه (اعتبار) از دوره‌های قبل: <strong style="color: var(--success);">${Number(s.opening_credit).toLocaleString('fa-IR')} ت</strong> — از مانده این دوره کم شد`);
+          if (Number(s.opening_arrears || 0) > 0) lines.push(`↩️ مانده بدهی دوره‌های قبل: <strong style="color: #fca5a5;">${Number(s.opening_arrears).toLocaleString('fa-IR')} ت</strong> — به مانده این دوره اضافه شد`);
+          if (Number(s.later_payments_applied || 0) > 0) lines.push(`🔁 پرداخت‌های بعد از این دوره که لحاظ شد: ${Number(s.later_payments_applied).toLocaleString('fa-IR')} ت`);
+          if (Number(s.closing_credit || 0) > 0) lines.push(`💚 اعتبار باقی‌مانده تا پایان دوره: <strong style="color: var(--success);">${Number(s.closing_credit).toLocaleString('fa-IR')} ت</strong>`);
+          carryNote.innerHTML = lines.join('<br>');
+          carryNote.classList.toggle("hidden", lines.length === 0);
+        }
 
         const yearSel = document.getElementById("acc_filter_year");
         const currentYearVal = yearSel.value;
