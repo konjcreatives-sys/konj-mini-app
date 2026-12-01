@@ -2673,15 +2673,20 @@
         document.getElementById("acc_paid_amount").innerText = Number(data.summary.paid_in_period || 0).toLocaleString('fa-IR') + " ت";
         document.getElementById("acc_remaining_debt").innerText = Number(data.summary.remaining_in_period || 0).toLocaleString('fa-IR') + " ت";
 
-        // مانده/اعتبار منتقل‌شده از دوره‌های قبل (پرداخت اضافه در دوره‌های قبل از مانده این دوره کم می‌شود)
+        // تسویه FIFO: هر پرداخت اول به قدیمی‌ترین بدهی تسویه‌نشده می‌رسد، مستقل از ماهی که در آن ثبت شده
         const carryNote = document.getElementById("acc_carry_note");
         if (carryNote) {
           const s = data.summary || {};
+          const fa = (n) => Number(n || 0).toLocaleString('fa-IR');
           const lines = [];
-          if (Number(s.opening_credit || 0) > 0) lines.push(`↩️ پرداخت اضافه (اعتبار) از دوره‌های قبل: <strong style="color: var(--success);">${Number(s.opening_credit).toLocaleString('fa-IR')} ت</strong> — از مانده این دوره کم شد`);
-          if (Number(s.opening_arrears || 0) > 0) lines.push(`↩️ مانده بدهی دوره‌های قبل: <strong style="color: #fca5a5;">${Number(s.opening_arrears).toLocaleString('fa-IR')} ت</strong> — به مانده این دوره اضافه شد`);
-          if (Number(s.later_payments_applied || 0) > 0) lines.push(`🔁 پرداخت‌های بعد از این دوره که لحاظ شد: ${Number(s.later_payments_applied).toLocaleString('fa-IR')} ت`);
-          if (Number(s.closing_credit || 0) > 0) lines.push(`💚 اعتبار باقی‌مانده تا پایان دوره: <strong style="color: var(--success);">${Number(s.closing_credit).toLocaleString('fa-IR')} ت</strong>`);
+          const fromOther = Number(s.settled_from_other_periods || 0);
+          if (fromOther > 0) lines.push(`🔁 تسویه‌شده از پرداخت‌های دوره‌های دیگر / اعتبار قبلی: <strong style="color: var(--success);">${fa(fromOther)} ت</strong>`);
+          if (fromOther < 0) lines.push(`🔁 بخشی از پرداخت‌های این دوره که صرف بدهی دوره‌های دیگر شد: ${fa(-fromOther)} ت`);
+          if (Number(s.previous_arrears || 0) > 0) {
+            lines.push(`↩️ مانده تسویه‌نشده دوره‌های قبل: <strong style="color: #fca5a5;">${fa(s.previous_arrears)} ت</strong>`);
+            lines.push(`🧾 جمع قابل تسویه تا پایان این دوره: <strong>${fa(s.payable_until_period)} ت</strong>`);
+          }
+          if (Number(s.credit_available || 0) > 0) lines.push(`💚 اعتبار فعلی (پرداخت اضافه): <strong style="color: var(--success);">${fa(s.credit_available)} ت</strong>`);
           carryNote.innerHTML = lines.join('<br>');
           carryNote.classList.toggle("hidden", lines.length === 0);
         }
