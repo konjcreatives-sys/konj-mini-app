@@ -1960,6 +1960,19 @@
       }
     }
 
+    // کارفرما، تخصص و لوکیشن تسک (بدون مبلغ)
+    const ROLE_LABELS = {
+      'filmmaker': '🎥 تصویربردار', 'photographer': '📷 عکاس', 'editor': '🎬 تدوین‌گر',
+      'designer': '🎨 طراح گرافیک', 'ai_artist': '🤖 هنرمند AI', 'general': 'عمومی', 'admin': '📱 انتشار پست'
+    };
+    function taskInfoLine(t) {
+      const parts = [];
+      if (t.client_name) parts.push(`🏢 کارفرما: <strong>${escapeHtml(t.client_name)}</strong>`);
+      if (ROLE_LABELS[t.role_required]) parts.push(ROLE_LABELS[t.role_required]);
+      if (t.location) parts.push(`📍 ${escapeHtml(t.location)}`);
+      return parts.length ? `<small>${parts.join(' | ')}</small><br>` : '';
+    }
+
     function renderMemberTasks(filterType) {
       const container = document.getElementById("member-tasks-list");
       if (!rawUserTasks || rawUserTasks.length === 0) {
@@ -2011,7 +2024,8 @@
 
         return `
           <div class="task-item ${itemClass}">
-            <strong>${t.title}</strong><br>
+            <strong>${escapeHtml(t.title)}</strong><br>
+            ${taskInfoLine(t)}
             <small>📅 تاریخ/ددلاین: <strong>${formatShamsiLabel(t.scheduled_date)}</strong> | ⏰ ساعت: ${t.scheduled_time || '14:00'}</small><br>
             <small style="color: ${statusColor}; font-weight: bold;">وضعیت: ${statusText}</small>
             ${(!isCompleted && !isCancelled && !isPendingReview) ? `
@@ -2637,7 +2651,8 @@
 
         return `
           <div class="task-item ${itemClass}">
-            <strong>${idx + 1}. ${t.title}</strong><br>
+            <strong>${idx + 1}. ${escapeHtml(t.title)}</strong><br>
+            ${taskInfoLine(t)}
             <small>📅 ${dLabel}: <strong>${formatShamsiLabel(t.scheduled_date)}</strong> | ⏰ ساعت: ${t.scheduled_time || '14:00'}</small><br>
             <small>👤 مجری: <strong>${assigneeName}</strong> | 💰 دستمزد: <strong>${Number(t.fixed_fee || 0).toLocaleString('fa-IR')} ت</strong></small><br>
             <small style="color: ${statusColor}; font-weight: bold;">وضعیت: ${statusText}</small>
