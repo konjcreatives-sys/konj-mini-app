@@ -92,6 +92,44 @@
       border-right: 3px solid var(--success) !important;
       background: rgba(34, 197, 94, 0.05);
     }
+    .ws-client {
+      font-size: 1.02em;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .ws-meta {
+      font-size: 0.82em;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      line-height: 1.7;
+    }
+    .ws-details {
+      margin-top: 8px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0;
+    }
+    .ws-details summary {
+      cursor: pointer;
+      padding: 8px 10px;
+      font-size: 0.82em;
+      color: #38bdf8;
+      font-weight: bold;
+      list-style: none;
+    }
+    .ws-details summary::-webkit-details-marker { display: none; }
+    .ws-details summary::after { content: " ▾"; }
+    .ws-details[open] summary::after { content: " ▴"; }
+    .ws-desc {
+      padding: 0 10px 10px 10px;
+      font-size: 0.84em;
+      line-height: 1.8;
+      color: #e2e8f0;
+      word-break: break-word;
+    }
+    .ws-desc > div { white-space: pre-wrap; }
     .task-cancelled {
       border-right: 3px solid var(--danger) !important;
       background: rgba(239, 68, 68, 0.05);
@@ -2024,10 +2062,19 @@
 
         return `
           <div class="task-item ${itemClass}">
-            <strong>${escapeHtml(t.title)}</strong><br>
-            ${taskInfoLine(t)}
-            <small>📅 تاریخ/ددلاین: <strong>${formatShamsiLabel(t.scheduled_date)}</strong> | ⏰ ساعت: ${t.scheduled_time || '14:00'}</small><br>
+            <div class="ws-client">🏢 ${escapeHtml(t.client_name || t.title)}</div>
+            <div class="ws-meta">
+              📅 <strong>${formatShamsiLabel(t.scheduled_date)}</strong> | ⏰ ${t.scheduled_time || '14:00'}${ROLE_LABELS[t.role_required] ? ` | ${ROLE_LABELS[t.role_required]}` : ''}
+            </div>
             <small style="color: ${statusColor}; font-weight: bold;">وضعیت: ${statusText}</small>
+            <details class="ws-details">
+              <summary>📝 توضیحات</summary>
+              <div class="ws-desc">
+                ${t.client_name ? `<div>${escapeHtml(t.title)}</div>` : ''}
+                ${t.location ? `<div style="margin-top:4px;">📍 لوکیشن: ${escapeHtml(t.location)}</div>` : ''}
+                ${(!t.client_name && !t.location) ? '<div style="color: var(--muted);">توضیح بیشتری ثبت نشده است.</div>' : ''}
+              </div>
+            </details>
             ${(!isCompleted && !isCancelled && !isPendingReview) ? `
               <button onclick="finishTaskByMember('${t.id}')" style="background: var(--success); font-size: 0.8em; margin-top: 8px;">
                 🏁 اعلام اتمام این تسک
